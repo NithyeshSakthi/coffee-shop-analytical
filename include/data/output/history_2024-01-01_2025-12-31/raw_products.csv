@@ -1,0 +1,15 @@
+product_id,product_name,category,unit_price,is_active,updated_at
+1,Espresso,coffee,2.40,true,2024-01-01 00:00:00
+2,Americano,coffee,2.90,true,2024-01-01 00:00:00
+3,Cappuccino,coffee,3.60,true,2024-01-01 00:00:00
+4,Latte,coffee,3.80,true,2024-01-01 00:00:00
+5,Flat White,coffee,3.90,true,2024-01-01 00:00:00
+6,Cold Brew,coffee,4.20,true,2024-01-01 00:00:00
+7,Chai Latte,tea,3.70,true,2024-01-01 00:00:00
+8,Green Tea,tea,2.60,true,2024-01-01 00:00:00
+9,Hot Chocolate,other drinks,3.40,true,2024-01-01 00:00:00
+10,Croissant,bakery,2.20,true,2024-01-01 00:00:00
+11,Pain au Chocolat,bakery,2.60,true,2024-01-01 00:00:00
+12,Bagel,bakery,3.20,true,2024-01-01 00:00:00
+13,Banana Bread,bakery,2.90,true,2024-01-01 00:00:00
+14,Coffee Beans 250g,retail,9.90,true,2024-01-01 00:00:00
