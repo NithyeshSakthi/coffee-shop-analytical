@@ -22,7 +22,7 @@ coffee_shop:
       warehouse: TRANSFORM_WH
       database: COFFEE_SHOP
       schema: "{{ env_var('CI_SCHEMA', 'CI') }}"
-      threads: 8
+      v: 8
     prod:
       type: snowflake
       account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
