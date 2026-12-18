@@ -10,3 +10,4 @@ dbt/coffee_shop/target/
 dbt/coffee_shop/dbt_packages/
 dbt/coffee_shop/logs/
 edr_target/
+airflow.env

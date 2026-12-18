@@ -1,0 +1,8 @@
+version: 2
+seeds:
+  - name: store_regions
+    config:
+      column_types: {store_name: varchar, region: varchar, state_code: varchar(2)}
+    columns:
+      - name: store_name
+        data_tests: [unique, not_null]
