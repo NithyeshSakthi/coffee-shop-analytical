@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: stg_raw_customers
+    config: 
+      event_time: ordered_at
+    data_tests:
+      - elementary.volume_anomalies:
+          arguments:
+            timestamp_column: ordered_at
+        config: {severity: warn}
