@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: int_order_items__priced
+    config: 
+      event_time: ordered_at
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: unit_price
+        data_tests: [not_null]
+  - name: int_orders__totals
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]

@@ -13,27 +13,27 @@ prices AS (
         CASE 
             WHEN row_number() OVER (PARTITION BY product_id ORDER BY dbt_valid_from) = 1
             THEN '1900-01-01' :: timestamp_ntz
-            ELSE dbt-valid_from 
+            ELSE dbt_valid_from 
         END AS valid_from,
-        COALESCE(dbt_valid_to, '9999-12-31' :: timestamp_ntz)
+        COALESCE(dbt_valid_to, '9999-12-31' :: timestamp_ntz) AS valid_to
     FROM {{ ref('products_snapshot') }} 
 )
-
 SELECT 
     i.order_item_id,
     i.order_id,
     o.customer_id,
     o.store_name,
     o.ordered_at,
-    o.ordered_date,
+    o.order_date,
     o.order_status,
     i.product_id,
     i.quantity,
     p.unit_price,
-    (i.quantity * p.unit_price) line_amount
+    (i.quantity * p.unit_price) AS line_amount
 FROM items AS i
 INNER JOIN orders AS o 
+    ON i.order_id = o.order_id
 LEFT JOIN prices AS p
     ON i.product_id = p.product_id
     AND o.ordered_at >= p.valid_from
-    AND o.orderd_at < p.valid_to 
+    AND o.ordered_at < p.valid_to 
