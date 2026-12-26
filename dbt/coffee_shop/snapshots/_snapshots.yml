@@ -1,0 +1,22 @@
+snapshots:
+  - name: customers_snapshot
+    relation: source('raw','raw_customers')
+    config: 
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: invalidate
+  - name: products_snapshot
+    relation: source('raw', 'raw_products')
+    config:
+      unique_key: product_id
+      strategy: timestamp
+      updated_at: updated_at
+      hard_deletes: invalidate
+  - name: stores_snapshot
+    relation: source('raw', 'raw_stores')
+    config:
+      unique_key: store_name
+      strategy: check
+      check_cols: ['city','opened_date']
+      hard_deletes: new_record

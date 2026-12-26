@@ -7,4 +7,51 @@ models:
       - elementary.volume_anomalies:
           arguments:
             timestamp_column: ordered_at
-        config: {severity: warn}
+          config: {severity: warn}
+    columns: 
+      - name: order_id 
+        data_tests: [unique, not_null]
+      - name: order_status
+        data_tests: 
+          - accepted_values: 
+              arguments: {values: ['completed', 'cancelled', 'returned']}
+      - name: store_name
+        data_tests:
+          - not_null
+          - is_trimmed
+          - relationships:
+              arguments: 
+                to: ref('stg_raw__stores')
+                field: store_name
+  - name: stg_raw__order_items
+    columns: 
+      - name: order_item_id
+        data_tests: [unique, not_null]  
+      - name: quantity        
+        data_tests: 
+          - data_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 20}
+  - name: stg_raw__payments
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+      - name: amount
+        data_tests: 
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0}
+  - name: stg_raw__customers
+    columns:
+      - name: customer_id
+        data_tests: [unique_key, not_null ]
+      - name: loyality_tier
+        data_tests:
+          - accepted_values: 
+              arguments: {values: ['bronze', 'silver', 'gold']}
+  - name: stg_raw__products
+    columns:
+      - name: product_id
+        data_tests: [unique_key, not_null]
+  - name: stg_raw__stores
+    columns:
+      - name: store_key
+        data_tests: [unique_key, not_null] 

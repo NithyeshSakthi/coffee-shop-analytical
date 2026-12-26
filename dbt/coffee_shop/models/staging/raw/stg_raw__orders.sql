@@ -8,7 +8,7 @@ renamed AS(
         coalesce (customer_id, 0) AS customer_id,
         order_ts AS ordered_at,
         order_ts::date AS order_date, 
-        TRIM(status) AS order_status,
+        LOWER(TRIM(status)) AS order_status,
         TRIM(store) AS store_name_raw,
         _loaded_at
     FROM source
@@ -20,7 +20,7 @@ standardised AS(
         ordered_at,
         order_date,
         order_status,
-        initcap(store_name_raw),
+        initcap(store_name_raw) AS store_name,
         _loaded_at
     FROM renamed
 )
