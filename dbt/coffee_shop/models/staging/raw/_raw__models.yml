@@ -1,6 +1,6 @@
 version: 2
 models:
-  - name: stg_raw_orders
+  - name: stg_raw__orders
     config: 
       event_time: ordered_at
     data_tests:

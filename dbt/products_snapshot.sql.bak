@@ -1,0 +1,14 @@
+{% snapshot products_snapshot %}
+
+{{
+   config(
+       target_schema='snapshots',
+       unique_key='product_id',
+
+       strategy='check',
+       check_cols=['price','product_name']
+   )
+}}
+SELECT * FROM {{ref('stg_raw__products')}}
+
+{% endsnapshot %} 
