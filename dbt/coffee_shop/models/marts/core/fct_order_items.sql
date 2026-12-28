@@ -30,7 +30,7 @@ select
     stores.store_key,
     items.store_name,
     items.product_id,
-    items.order_date                  as date_day,
+    items.order_date  as date_day,
     items.ordered_at,
     items.order_status,
     items.quantity,

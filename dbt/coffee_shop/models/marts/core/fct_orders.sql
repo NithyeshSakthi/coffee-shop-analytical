@@ -1,3 +1,13 @@
+with 
+orders as ( 
+    select * from {{ ref('stg_raw__orders') }}
+    ),
+stores as ( 
+    select store_key, store_name from {{ ref('dim_stores') }}
+    ),
+totals as ( 
+    select * from {{ ref('int_orders__totals') }}
+    )
 SELECT
     o.order_id,
     COALESCE(o.customer_id, -1) AS customer_id,
