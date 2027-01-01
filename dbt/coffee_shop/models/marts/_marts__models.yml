@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: mart_daily_sales
+    data_tests: 
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ['sales_date', 'store_name', 'category']}
+  - name: mart_customer_ltv
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]

@@ -16,7 +16,7 @@ renamed AS(
 standardised AS(
     SELECT 
         order_id,
-        customer_id,
+        nullif(customer_id, 0) AS customer_id,
         ordered_at,
         order_date,
         order_status,

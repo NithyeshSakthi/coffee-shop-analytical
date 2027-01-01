@@ -1,0 +1,68 @@
+unit_tests:
+  - name: fct_orders_flags_only_real_payment_mismatches
+    description: Gaps up to 1 cent are rounding; cancelled orders are never mismatches.
+    model: fct_orders
+    given:
+      - input: ref('stg_raw__orders')
+        rows:
+          - {order_id: 1, customer_id: 10, order_status: completed, store_name: Mitte}
+          - {order_id: 2, customer_id: 11, order_status: completed, store_name: Mitte}
+          - {order_id: 3, customer_id: null, order_status: completed, store_name: Mitte}
+          - {order_id: 4, customer_id: 12, order_status: cancelled, store_name: Mitte}
+      - input: ref('dim_stores')
+        rows:
+          - {store_key: 'k1', store_name: Mitte}
+      - input: ref('int_orders__totals')
+        rows:
+          - {order_id: 1, item_count: 2, items_total: 7.40, paid_total: 7.40}
+          - {order_id: 2, item_count: 2, items_total: 7.40, paid_total: 7.41}
+          - {order_id: 3, item_count: 1, items_total: 3.80, paid_total: 1.30}
+          - {order_id: 4, item_count: 1, items_total: 2.50, paid_total: 0}
+    expect:
+      rows:
+        - {order_id: 1, customer_id: 10, is_guest_order: false, is_payment_mismatch: false}
+        - {order_id: 2, customer_id: 11, is_guest_order: false, is_payment_mismatch: false}
+        - {order_id: 3, customer_id: -1, is_guest_order: true, is_payment_mismatch: true}
+        - {order_id: 4, customer_id: 12, is_guest_order: false, is_payment_mismatch: false}
+
+  - name: stg_orders_cleans_and_deduplicates
+    model: stg_raw__orders
+    given:
+      - input: source('raw', 'raw_orders')
+        format: sql
+        rows: |
+          select 1 as order_id, 0 as customer_id, '2026-01-01 08:00'::timestamp_ntz as order_ts,
+                 ' COMPLETED ' as status, 'MITTE ' as store, '2026-01-01 05:30'::timestamp_ltz as _loaded_at
+          union all
+          select 1, 0, '2026-01-01 08:00'::timestamp_ntz, ' COMPLETED ', 'MITTE ', '2026-01-01 05:30'::timestamp_ltz
+          union all
+          select 2, 55, '2026-01-01 09:00'::timestamp_ntz, 'cancelled', 'Leipzig Zentrum', '2026-01-01 05:30'::timestamp_ltz
+    expect:
+      rows:
+        - {order_id: 1, customer_id: null, order_status: completed, store_name: Mitte}
+        - {order_id: 2, customer_id: 55, order_status: cancelled, store_name: Leipzig Zentrum}
+
+  - name: fct_payments_incremental_uses_3_day_lookback
+    model: fct_payments
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      - input: ref('stg_raw__payments')
+        format: csv
+        rows: |
+          payment_id,paid_at
+          1,2026-01-01 10:00:00
+          2,2026-01-08 10:00:00
+          3,2026-01-10 10:00:00
+      - input: this
+        format: csv
+        rows: |
+          payment_id,paid_at
+          9,2026-01-10 09:00:00
+    expect:
+      format: csv
+      rows: |
+        payment_id,paid_at
+        2,2026-01-08 10:00:00
+        3,2026-01-10 10:00:00

@@ -1,0 +1,105 @@
+version: 2
+
+groups:
+  - name: finance
+    owner: {name: Nithyesh Sakthi, email: nithyesh@example.com}
+
+models:
+  - name: dim_customers
+    description: SCD Type 2 customers; one row per customer version plus a Guest row (customer_id -1).
+    access: public
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ['customer_id', 'valid_from']}
+    columns:
+      - name: customer_sk
+        description: Surrogate key of one customer version.
+        data_tests: [unique, not_null]
+      - name: loyalty_tier
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['bronze', 'silver', 'gold', 'none']}
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+
+  - name: dim_stores
+    columns:
+      - name: store_key
+        data_tests: [unique, not_null]
+      - name: region
+        data_tests: [not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: One row per order. Revenue-relevant orders have order_status = 'completed'.
+    group: finance
+    access: public
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments: {expression: "items_total >= 0 and paid_total >= 0"}
+    columns:
+      - name: order_id
+        data_type: number
+        constraints: [{type: not_null}, {type: primary_key}]
+        data_tests: [unique]
+      - name: customer_id
+        data_type: number
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_id}
+      - name: is_guest_order
+        data_type: boolean
+      - name: store_key
+        data_type: varchar
+        data_tests: [not_null]
+      - name: ordered_at
+        data_type: timestamp_ntz
+      - name: order_date
+        data_type: date
+      - name: order_status
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['completed', 'cancelled', 'returned']}
+      - name: item_count
+        data_type: number
+      - name: items_total
+        data_type: number(12,2)
+      - name: paid_total
+        data_type: number(12,2)
+      - name: payment_gap
+        data_type: number(12,2)
+      - name: is_payment_mismatch
+        data_type: boolean
+
+  - name: fct_order_items
+    description: One row per order line, with the price and customer version valid at order time.
+    group: finance
+    access: public
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: customer_sk
+        description: Point-in-time customer version; null would mean the SCD2 join failed.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customers'), field: customer_sk}
+      - name: line_amount
+        data_tests: [not_null]
+
+  - name: fct_payments
+    description: One row per payment (merge incremental, 3-day lookback).
+    group: finance
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
